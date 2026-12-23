@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow | Study Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a class="brand" href="#dashboard" aria-label="FocusFlow dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 5.5c3.2-.9 6-.3 8.5 1.8 2.5-2.1 5.3-2.7 8.5-1.8v12c-3.2-.9-6-.3-8.5 1.8-2.5-2.1-5.3-2.7-8.5-1.8v-12Z" />
+              <path d="M12 7.5v11" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>FocusFlow</strong>
+            <span>Study workspace</span>
+          </span>
+        </a>
+
+        <nav class="workspace-nav" aria-label="Workspace navigation">
+          <p class="nav-label">Workspace</p>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="#dashboard" aria-current="page">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                  <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                </svg>
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#subjects">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5.5c3-.7 5.7-.1 8 1.8 2.3-1.9 5-2.5 8-1.8v12c-3-.7-5.7-.1-8 1.8-2.3-1.9-5-2.5-8-1.8v-12Z" />
+                  <path d="M12 7.5v11" />
+                </svg>
+                Subjects
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#timer">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12.5" r="8" />
+                  <path d="M12 8.5v4.5l3 1.8M9 2.5h6" />
+                </svg>
+                Study timer
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#history">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 11a8 8 0 1 1 2.2 6M4 5.5V11h5.5M12 8v4.5l3 1.7" />
+                </svg>
+                History
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-tip">
+          <span class="tip-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m12 3 1.9 5.9L20 11l-6.1 2.1L12 19l-1.9-5.9L4 11l6.1-2.1L12 3Z" />
+              <path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" />
+            </svg>
+          </span>
+          <div>
+            <strong>Study tip</strong>
+            <p>Take a short break between focus sessions.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area" id="main-content">
+        <div class="workspace-bar">
+          <p class="breadcrumb"><span>Workspace</span> <span aria-hidden="true">/</span> <strong>Dashboard</strong></p>
+          <span class="preview-badge"><span class="badge-dot" aria-hidden="true"></span>Static preview</span>
+        </div>
+
+        <div class="page-content">
+          <header class="page-intro" id="dashboard">
+            <p class="eyebrow">Study workspace</p>
+            <h1>Study dashboard</h1>
+            <p class="intro-description">View your study time, choose a subject, and review your sessions.</p>
+          </header>
+
+          <section class="statistics" aria-labelledby="statistics-heading">
+            <h2 class="visually-hidden" id="statistics-heading">Dashboard statistics</h2>
+            <div class="stat-grid">
+              <article class="stat-card">
+                <div class="stat-heading">
+                  <span class="icon-tile icon-tile-indigo">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7.5V12l3.5 2" />
+                    </svg>
+                  </span>
+                  <h3>Study time today</h3>
+                </div>
+                <p class="stat-value">0h 00m</p>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-heading">
+                  <span class="icon-tile icon-tile-teal">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="4.5" width="14" height="16" rx="2" />
+                      <path d="M9 4.5V3h6v1.5M8.5 12l2.5 2.5 4.5-5" />
+                    </svg>
+                  </span>
+                  <h3>Sessions today</h3>
+                </div>
+                <p class="stat-value">0</p>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-heading">
+                  <span class="icon-tile icon-tile-amber">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 5.5c3-.7 5.7-.1 8 1.8 2.3-1.9 5-2.5 8-1.8v12c-3-.7-5.7-.1-8 1.8-2.3-1.9-5-2.5-8-1.8v-12Z" />
+                      <path d="M12 7.5v11" />
+                    </svg>
+                  </span>
+                  <h3>Subjects tracked</h3>
+                </div>
+                <p class="stat-value">3</p>
+              </article>
+            </div>
+          </section>
+
+          <div class="session-grid">
+            <section class="panel subject-panel" id="subjects" aria-labelledby="subjects-heading">
+              <p class="section-label">Session setup</p>
+              <h2 id="subjects-heading">Select a subject</h2>
+              <p class="panel-description">Choose what you plan to study for this session.</p>
+
+              <div class="subject-field">
+                <label for="subject-select">Study subject</label>
+                <div class="select-wrapper">
+                  <select id="subject-select" name="subject">
+                    <option value="">Choose a subject</option>
+                    <option value="data-structures">Data Structures</option>
+                    <option value="discrete-mathematics">Discrete Mathematics</option>
+                    <option value="digital-logic">Digital Logic</option>
+                  </select>
+                </div>
+                <p class="field-hint">Sample subjects are shown for this preview.</p>
+              </div>
+            </section>
+
+            <section class="panel timer-panel" id="timer" aria-labelledby="timer-heading">
+              <div class="timer-header">
+                <div>
+                  <p class="section-label">Focus session</p>
+                  <h2 id="timer-heading">Study timer</h2>
+                </div>
+                <span class="timer-status"><span class="badge-dot" aria-hidden="true"></span>Preview</span>
+              </div>
+
+              <div class="timer-display" role="timer" aria-label="Timer preview, zero minutes and zero seconds">
+                <span class="timer-digits">00:00</span>
+                <span class="timer-unit">Minutes : seconds</span>
+              </div>
+
+              <div class="timer-actions" aria-describedby="timer-note">
+                <button class="timer-button button-primary" type="button" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 5 11 7-11 7V5Z" />
+                  </svg>
+                  Start
+                </button>
+                <button class="timer-button button-secondary" type="button" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 5v14M15 5v14" />
+                  </svg>
+                  Pause
+                </button>
+                <button class="timer-button button-secondary" type="button" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
+                  Complete
+                </button>
+              </div>
+              <p class="field-hint" id="timer-note">Timer controls will be enabled in Milestone 3.</p>
+            </section>
+          </div>
+
+          <div class="review-grid">
+            <section class="panel history-panel" id="history" aria-labelledby="history-heading">
+              <div class="panel-title-row">
+                <div>
+                  <p class="section-label">Session log</p>
+                  <h2 id="history-heading">Study history</h2>
+                </div>
+              </div>
+              <div class="history-table-wrapper">
+                <table class="history-table">
+                  <caption class="visually-hidden">Completed study sessions</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Subject</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="3">
+                        <div class="empty-state">
+                          <span class="empty-icon" aria-hidden="true">
+                            <svg class="icon" viewBox="0 0 24 24">
+                              <rect x="5" y="4" width="14" height="16" rx="2" />
+                              <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" />
+                            </svg>
+                          </span>
+                          <strong>No completed sessions yet</strong>
+                          <p>Finished sessions will appear here.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel breakdown-panel" aria-labelledby="breakdown-heading">
+              <p class="section-label">Daily summary</p>
+              <h2 id="breakdown-heading">Time by subject</h2>
+              <p class="panel-description">Today's study time, grouped by subject.</p>
+              <div class="breakdown-empty">
+                <div class="empty-progress" aria-hidden="true"></div>
+                <p>No study time recorded today.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

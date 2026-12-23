@@ -40,7 +40,8 @@ a {
 }
 
 button,
-select {
+select,
+input {
   font: inherit;
 }
 
@@ -404,6 +405,7 @@ select {
 /* Subject selection and timer */
 .session-grid {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.4fr);
+  align-items: start;
 }
 
 .panel {
@@ -431,15 +433,128 @@ select {
 }
 
 .subject-field {
-  margin-top: auto;
-  padding-top: 24px;
+  margin-top: 20px;
 }
 
-.subject-field label {
+.subject-field label,
+.subject-form label {
   display: block;
   margin-bottom: 7px;
   font-size: 0.88rem;
   font-weight: 600;
+}
+
+.subject-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.subject-form label {
+  margin-bottom: 0;
+}
+
+.subject-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #cbd4e3;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.subject-form input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.subject-form-actions,
+.subject-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subject-button {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #cbd4e3;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subject-button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.subject-button-secondary:hover,
+.subject-button-edit:hover {
+  background: #f0efff;
+}
+
+.subject-button-delete {
+  color: #a52720;
+}
+
+.subject-button-delete:hover {
+  background: #fff0ed;
+}
+
+.form-message {
+  color: #147858;
+  font-size: 0.82rem;
+}
+
+.form-message.is-error {
+  color: #a52720;
+}
+
+.subject-list-area {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.subject-list-area h3 {
+  font-size: 0.95rem;
+}
+
+.subject-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subject-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.subject-list-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.subject-list-actions .subject-button {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
 }
 
 .select-wrapper {
@@ -592,7 +707,7 @@ select {
   padding: 0;
 }
 
-..empty-state {
+.empty-state {
   display: grid;
   justify-items: center;
   padding: 20px 8px 6px;

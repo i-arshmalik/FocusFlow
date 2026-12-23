@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FocusFlow | Study Dashboard</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -84,7 +85,7 @@
       <main class="main-area" id="main-content">
         <div class="workspace-bar">
           <p class="breadcrumb"><span>Workspace</span> <span aria-hidden="true">/</span> <strong>Dashboard</strong></p>
-          <span class="preview-badge"><span class="badge-dot" aria-hidden="true"></span>Static preview</span>
+          <span class="preview-badge"><span class="badge-dot" aria-hidden="true"></span>In-memory data</span>
         </div>
 
         <div class="page-content">
@@ -133,7 +134,7 @@
                   </span>
                   <h3>Subjects tracked</h3>
                 </div>
-                <p class="stat-value">3</p>
+                <p class="stat-value" id="subject-count">0</p>
               </article>
             </div>
           </section>
@@ -141,21 +142,35 @@
           <div class="session-grid">
             <section class="panel subject-panel" id="subjects" aria-labelledby="subjects-heading">
               <p class="section-label">Session setup</p>
-              <h2 id="subjects-heading">Select a subject</h2>
-              <p class="panel-description">Choose what you plan to study for this session.</p>
+              <h2 id="subjects-heading">Study subjects</h2>
+              <p class="panel-description">Manage your subjects and choose one for a study session.</p>
+
+              <form class="subject-form" id="subject-form" novalidate>
+                <label for="subject-name">Subject name</label>
+                <input id="subject-name" name="subjectName" type="text" placeholder="e.g. Data Structures" autocomplete="off" aria-describedby="subject-message" required>
+                <div class="subject-form-actions">
+                  <button class="subject-button subject-button-primary" id="subject-submit" type="submit">Add subject</button>
+                  <button class="subject-button subject-button-secondary" id="subject-cancel" type="button" hidden>Cancel edit</button>
+                </div>
+                <p class="form-message" id="subject-message" aria-live="polite"></p>
+              </form>
 
               <div class="subject-field">
                 <label for="subject-select">Study subject</label>
                 <div class="select-wrapper">
                   <select id="subject-select" name="subject">
                     <option value="">Choose a subject</option>
-                    <option value="data-structures">Data Structures</option>
-                    <option value="discrete-mathematics">Discrete Mathematics</option>
-                    <option value="digital-logic">Digital Logic</option>
                   </select>
                 </div>
-                <p class="field-hint">Sample subjects are shown for this preview.</p>
               </div>
+
+              <div class="subject-list-area">
+                <h3>Added subjects</h3>
+                <p class="field-hint" id="subject-empty">No subjects added yet.</p>
+                <ul class="subject-list" id="subject-list"></ul>
+              </div>
+              <p class="field-hint">Subjects reset when you refresh the page.</p>
+              <noscript><p class="field-hint">Enable JavaScript to manage subjects.</p></noscript>
             </section>
 
             <section class="panel timer-panel" id="timer" aria-labelledby="timer-heading">

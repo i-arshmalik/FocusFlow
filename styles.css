@@ -506,6 +506,12 @@ input {
   background: #fff0ed;
 }
 
+.subject-button:disabled,
+.timer-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .form-message {
   color: #147858;
   font-size: 0.82rem;
@@ -658,8 +664,8 @@ input {
   height: 16px;
 }
 
-.timer-button:disabled {
-  cursor: not-allowed;
+.timer-button[hidden] {
+  display: none;
 }
 
 .button-primary {
@@ -675,6 +681,25 @@ input {
 
 .timer-panel .field-hint {
   text-align: center;
+}
+
+.timer-message {
+  margin-top: 10px;
+  color: #147858;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.timer-message.is-error {
+  color: #a52720;
+}
+
+.timer-status.is-running .badge-dot {
+  background: #16805b;
+}
+
+.timer-status.is-paused .badge-dot {
+  background: #a56500;
 }
 
 /* History table and daily breakdown */

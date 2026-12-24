@@ -179,35 +179,45 @@
                   <p class="section-label">Focus session</p>
                   <h2 id="timer-heading">Study timer</h2>
                 </div>
-                <span class="timer-status"><span class="badge-dot" aria-hidden="true"></span>Preview</span>
+                <span class="timer-status">
+                  <span class="badge-dot" aria-hidden="true"></span>
+                  <span id="timer-state">Ready</span>
+                </span>
               </div>
 
-              <div class="timer-display" role="timer" aria-label="Timer preview, zero minutes and zero seconds">
-                <span class="timer-digits">00:00</span>
-                <span class="timer-unit">Minutes : seconds</span>
+              <div class="timer-display" id="timer-display" role="timer" aria-label="Elapsed study time 00:00:00">
+                <span class="timer-digits" id="timer-digits">00:00:00</span>
+                <span class="timer-unit">Hours : minutes : seconds</span>
               </div>
 
-              <div class="timer-actions" aria-describedby="timer-note">
-                <button class="timer-button button-primary" type="button" disabled>
+              <div class="timer-actions">
+                <button class="timer-button button-primary" id="timer-start" type="button">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m8 5 11 7-11 7V5Z" />
                   </svg>
                   Start
                 </button>
-                <button class="timer-button button-secondary" type="button" disabled>
+                <button class="timer-button button-secondary" id="timer-pause" type="button" hidden disabled>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M9 5v14M15 5v14" />
                   </svg>
                   Pause
                 </button>
-                <button class="timer-button button-secondary" type="button" disabled>
+                <button class="timer-button button-secondary" id="timer-resume" type="button" hidden disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 5 11 7-11 7V5Z" />
+                  </svg>
+                  Resume
+                </button>
+                <button class="timer-button button-secondary" id="timer-complete" type="button" hidden disabled>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m5 12 4.5 4.5L19 7" />
                   </svg>
                   Complete
                 </button>
               </div>
-              <p class="field-hint" id="timer-note">Timer controls will be enabled in Milestone 3.</p>
+              <p class="field-hint" id="timer-note">Choose a subject before starting a study session.</p>
+              <p class="timer-message" id="timer-message" role="status" aria-live="polite"></p>
             </section>
           </div>
 

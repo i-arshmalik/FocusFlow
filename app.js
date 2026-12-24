@@ -3,6 +3,13 @@ let subjects = [];
 let nextSubjectId = 1;
 let editingSubjectId = null;
 
+// A session can only be idle, running, or paused.
+let timerState = "idle";
+let currentSession = null;
+let timerIntervalId = null;
+let completedSessions = [];
+let nextCompletedSessionId = 1;
+
 // Elements used by the subject form, list, and dropdown.
 const subjectForm = document.getElementById("subject-form");
 const subjectNameInput = document.getElementById("subject-name");
@@ -13,6 +20,17 @@ const subjectList = document.getElementById("subject-list");
 const subjectEmpty = document.getElementById("subject-empty");
 const subjectSelect = document.getElementById("subject-select");
 const subjectCount = document.getElementById("subject-count");
+
+// Elements used by the study timer.
+const timerDisplay = document.getElementById("timer-display");
+const timerDigits = document.getElementById("timer-digits");
+const timerStateText = document.getElementById("timer-state");
+const timerStatusBadge = document.querySelector(".timer-status");
+const timerMessage = document.getElementById("timer-message");
+const timerStartButton = document.getElementById("timer-start");
+const timerPauseButton = document.getElementById("timer-pause");
+const timerResumeButton = document.getElementById("timer-resume");
+const timerCompleteButton = document.getElementById("timer-complete");
 
 function showFormMessage(message, isError = false) {
   subjectMessage.textContent = message;
@@ -35,6 +53,11 @@ function createActionButton(action, subject) {
   button.dataset.action = action;
   button.dataset.subjectId = subject.id;
   button.setAttribute("aria-label", label + " " + subject.name);
+
+  if (action === "delete" && currentSession !== null && currentSession.subjectId === subject.id) {
+    button.disabled = true;
+    button.title = "Complete the session before deleting its subject.";
+  }
 
   return button;
 }
@@ -190,9 +213,212 @@ function handleSubjectAction(event) {
   }
 }
 
+// Timer functions
+function showTimerMessage(message, isError = false) {
+  timerMessage.textContent = message;
+  timerMessage.classList.toggle("is-error", isError);
+}
+
+function calculateElapsedMs(now = Date.now()) {
+  if (currentSession === null) {
+    return 0;
+  }
+
+  let elapsedMs = 0;
+
+  for (const segment of currentSession.segments) {
+    elapsedMs += segment.endMs - segment.startMs;
+  }
+
+  if (timerState === "running" && currentSession.currentRunStartedAt !== null) {
+    elapsedMs += Math.max(0, now - currentSession.currentRunStartedAt);
+  }
+
+  return elapsedMs;
+}
+
+function formatElapsedTime(elapsedMs) {
+  const totalSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return String(hours).padStart(2, "0") + ":" +
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+function updateTimerDisplay() {
+  const formattedTime = formatElapsedTime(calculateElapsedMs());
+
+  timerDigits.textContent = formattedTime;
+  timerDisplay.setAttribute("aria-label", "Elapsed study time " + formattedTime + ".");
+}
+
+function renderTimerControls() {
+  const isIdle = timerState === "idle";
+  const isRunning = timerState === "running";
+  const isPaused = timerState === "paused";
+
+  timerStartButton.hidden = !isIdle;
+  timerStartButton.disabled = !isIdle;
+  timerPauseButton.hidden = !isRunning;
+  timerPauseButton.disabled = !isRunning;
+  timerResumeButton.hidden = !isPaused;
+  timerResumeButton.disabled = !isPaused;
+  timerCompleteButton.hidden = isIdle;
+  timerCompleteButton.disabled = isIdle;
+  subjectSelect.disabled = !isIdle;
+
+  if (isRunning) {
+    timerStateText.textContent = "Running";
+  } else if (isPaused) {
+    timerStateText.textContent = "Paused";
+  } else {
+    timerStateText.textContent = "Ready";
+  }
+
+  timerStatusBadge.classList.toggle("is-running", isRunning);
+  timerStatusBadge.classList.toggle("is-paused", isPaused);
+}
+
+function stopTimerDisplayInterval() {
+  if (timerIntervalId !== null) {
+    clearInterval(timerIntervalId);
+    timerIntervalId = null;
+  }
+}
+
+function startTimerDisplayInterval() {
+  stopTimerDisplayInterval();
+  updateTimerDisplay();
+  timerIntervalId = setInterval(updateTimerDisplay, 1000);
+}
+
+function endCurrentRunningSegment(endMs) {
+  if (currentSession === null || currentSession.currentRunStartedAt === null) {
+    return;
+  }
+
+  const segmentEndMs = Math.max(endMs, currentSession.currentRunStartedAt);
+  currentSession.segments.push({
+    startMs: currentSession.currentRunStartedAt,
+    endMs: segmentEndMs
+  });
+  currentSession.currentRunStartedAt = null;
+}
+
+function startStudySession() {
+  if (timerState !== "idle") {
+    return;
+  }
+
+  const subjectId = Number(subjectSelect.value);
+  const subject = subjects.find((item) => item.id === subjectId);
+
+  if (!subject) {
+    showTimerMessage("Choose a subject before starting.", true);
+    subjectSelect.focus();
+    return;
+  }
+
+  const startedAt = Date.now();
+  currentSession = {
+    subjectId: subject.id,
+    subjectName: subject.name,
+    startedAt: startedAt,
+    currentRunStartedAt: startedAt,
+    segments: []
+  };
+  timerState = "running";
+
+  renderSubjects();
+  renderTimerControls();
+  showTimerMessage("Study session started.");
+  startTimerDisplayInterval();
+}
+
+function pauseStudySession() {
+  if (timerState !== "running" || currentSession === null) {
+    return;
+  }
+
+  endCurrentRunningSegment(Date.now());
+  timerState = "paused";
+  stopTimerDisplayInterval();
+  updateTimerDisplay();
+  renderTimerControls();
+  showTimerMessage("Session paused.");
+}
+
+function resumeStudySession() {
+  if (timerState !== "paused" || currentSession === null) {
+    return;
+  }
+
+  currentSession.currentRunStartedAt = Date.now();
+  timerState = "running";
+
+  renderTimerControls();
+  showTimerMessage("Session resumed.");
+  startTimerDisplayInterval();
+}
+
+function completeStudySession() {
+  if (timerState === "idle" || currentSession === null) {
+    return;
+  }
+
+  let completedAt = Math.max(Date.now(), currentSession.startedAt);
+
+  for (const segment of currentSession.segments) {
+    completedAt = Math.max(completedAt, segment.endMs);
+  }
+
+  if (timerState === "running") {
+    completedAt = Math.max(completedAt, currentSession.currentRunStartedAt);
+    endCurrentRunningSegment(completedAt);
+  }
+
+  stopTimerDisplayInterval();
+
+  const elapsedMs = calculateElapsedMs();
+  const completedSession = {
+    id: nextCompletedSessionId,
+    subjectId: currentSession.subjectId,
+    subjectName: currentSession.subjectName,
+    startedAt: currentSession.startedAt,
+    completedAt: completedAt,
+    durationMs: elapsedMs,
+    segments: currentSession.segments.map((segment) => ({
+      startMs: segment.startMs,
+      endMs: segment.endMs
+    }))
+  };
+  const completedSubjectName = currentSession.subjectName;
+
+  completedSessions.push(completedSession);
+  nextCompletedSessionId += 1;
+  currentSession = null;
+  timerState = "idle";
+
+  renderSubjects();
+  renderTimerControls();
+  updateTimerDisplay();
+  showTimerMessage(
+    "Completed " + formatElapsedTime(elapsedMs) + " of " + completedSubjectName + "."
+  );
+}
+
 subjectForm.addEventListener("submit", handleSubjectSubmit);
 subjectNameInput.addEventListener("input", handleSubjectInput);
 subjectCancel.addEventListener("click", resetSubjectForm);
 subjectList.addEventListener("click", handleSubjectAction);
+timerStartButton.addEventListener("click", startStudySession);
+timerPauseButton.addEventListener("click", pauseStudySession);
+timerResumeButton.addEventListener("click", resumeStudySession);
+timerCompleteButton.addEventListener("click", completeStudySession);
 
 renderSubjects();
+renderTimerControls();
+updateTimerDisplay();

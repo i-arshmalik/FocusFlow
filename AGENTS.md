@@ -1,7 +1,36 @@
-# Arsh Malik's learning preferences
+# FocusFlow – Development Notes
 
-- My name is Arsh Malik. I am a first-year BTech CSE student at NIT Calicut.
-- My goal is to do well in college and improve my programming skills. I am currently learning data structures and algorithms in class.
-- Help me understand questions, debug code, and decide what to learn or do next.
-- Be direct when I make a mistake. Explain what is wrong and why, and be honest about uncertainty. Do not give me incorrect answers just to be encouraging.
-- Explain code and concepts at a beginner-friendly level. For learning projects, work in small milestones and explain how to test each one before moving on.
+## About the project
+FocusFlow is a study session tracker built with HTML, CSS and JavaScript.
+
+It allows users to:
+- Manage study subjects.
+- Start, pause and complete study sessions.
+- Track daily and weekly study time.
+- View previous sessions and statistics.
+
+## Technologies
+- HTML
+- CSS
+- Vanilla JavaScript
+- LocalStorage
+
+## Project files
+- `index.html` – Main application structure.
+- `styles.css` – Styling and responsive layout.
+- `app.js` – Application functionality.
+- `README.md` – Project information and setup.
+- `DEVELOPMENT_LOG.md` – Development progress.
+- `ROADMAP.md` – Project milestones.
+
+## Guidelines for future changes
+- Understand the existing code before modifying it.
+- Avoid breaking existing features.
+- Keep solutions simple and understandable.
+- Preserve existing LocalStorage data.
+- Test changes in the browser.
+- Check desktop and mobile layouts.
+- Do not commit or push without permission.
+
+## Learning preference
+Explain important code changes and their purpose. Prefer beginner-friendly solutions because this project is also being used to learn JavaScript and web development.

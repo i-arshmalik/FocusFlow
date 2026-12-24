@@ -1,5 +1,10 @@
 # FocusFlow – Study Session Tracker
 
+## Progress
+
+- [x] Milestones 1–5 are complete.
+- [ ] Milestone 6 functional checks and source review are complete; desktop, tablet, and mobile viewport inspection remains for manual verification.
+
 ## Requirements
 
 FocusFlow is a responsive, browser-based study tracker built with HTML, CSS, vanilla JavaScript, and LocalStorage. It needs to

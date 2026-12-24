@@ -108,7 +108,7 @@
                   </span>
                   <h3>Study time today</h3>
                 </div>
-                <p class="stat-value">0h 00m</p>
+                <p class="stat-value" id="study-time-today">0h 00m</p>
               </article>
 
               <article class="stat-card">
@@ -119,22 +119,34 @@
                       <path d="M9 4.5V3h6v1.5M8.5 12l2.5 2.5 4.5-5" />
                     </svg>
                   </span>
-                  <h3>Sessions today</h3>
+                  <h3>Completed sessions today</h3>
                 </div>
-                <p class="stat-value">0</p>
+                <p class="stat-value" id="sessions-today">0</p>
               </article>
 
               <article class="stat-card">
                 <div class="stat-heading">
                   <span class="icon-tile icon-tile-amber">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 5.5c3-.7 5.7-.1 8 1.8 2.3-1.9 5-2.5 8-1.8v12c-3-.7-5.7-.1-8 1.8-2.3-1.9-5-2.5-8-1.8v-12Z" />
-                      <path d="M12 7.5v11" />
+                      <rect x="4" y="5.5" width="16" height="15" rx="2" />
+                      <path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h2M13 14h3M8 17h2" />
                     </svg>
                   </span>
-                  <h3>Subjects tracked</h3>
+                  <h3>Study time this week</h3>
                 </div>
-                <p class="stat-value" id="subject-count">0</p>
+                <p class="stat-value" id="study-time-week">0h 00m</p>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-heading">
+                  <span class="icon-tile icon-tile-indigo">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+                    </svg>
+                  </span>
+                  <h3>Most studied subject</h3>
+                </div>
+                <p class="stat-value stat-text-value" id="most-studied-subject">—</p>
               </article>
             </div>
           </section>
@@ -236,12 +248,13 @@
                     <tr>
                       <th scope="col">Subject</th>
                       <th scope="col">Date</th>
+                      <th scope="col">Start time</th>
                       <th scope="col">Duration</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="history-list">
                     <tr>
-                      <td colspan="3">
+                      <td colspan="4">
                         <div class="empty-state">
                           <span class="empty-icon" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24">
@@ -263,10 +276,11 @@
               <p class="section-label">Daily summary</p>
               <h2 id="breakdown-heading">Time by subject</h2>
               <p class="panel-description">Today's study time, grouped by subject.</p>
-              <div class="breakdown-empty">
+              <div class="breakdown-empty" id="subject-statistics-empty">
                 <div class="empty-progress" aria-hidden="true"></div>
                 <p>No study time recorded today.</p>
               </div>
+              <ul class="subject-statistics-list" id="subject-statistics-list" aria-label="Today's study time by subject"></ul>
             </section>
           </div>
         </div>

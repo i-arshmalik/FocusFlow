@@ -22,6 +22,13 @@ const subjectList = document.getElementById("subject-list");
 const subjectEmpty = document.getElementById("subject-empty");
 const subjectSelect = document.getElementById("subject-select");
 const subjectCount = document.getElementById("subject-count");
+const historyList = document.getElementById("history-list");
+const subjectStatisticsList = document.getElementById("subject-statistics-list");
+const subjectStatisticsEmpty = document.getElementById("subject-statistics-empty");
+const studyTimeTodayText = document.getElementById("study-time-today");
+const sessionsTodayText = document.getElementById("sessions-today");
+const studyTimeWeekText = document.getElementById("study-time-week");
+const mostStudiedSubjectText = document.getElementById("most-studied-subject");
 
 // Elements used by the study timer.
 const timerDisplay = document.getElementById("timer-display");
@@ -68,6 +75,10 @@ function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isValidTimestamp(timestamp) {
+  return Number.isFinite(timestamp) && Number.isFinite(new Date(timestamp).getTime());
+}
+
 function hasValidSegments(segments) {
   if (!Array.isArray(segments)) {
     return false;
@@ -75,8 +86,8 @@ function hasValidSegments(segments) {
 
   return segments.every((segment) =>
     isPlainObject(segment) &&
-    Number.isFinite(segment.startMs) &&
-    Number.isFinite(segment.endMs) &&
+    isValidTimestamp(segment.startMs) &&
+    isValidTimestamp(segment.endMs) &&
     segment.endMs >= segment.startMs
   );
 }
@@ -90,8 +101,8 @@ function isValidCompletedSession(session) {
     session.subjectId < 1 ||
     typeof session.subjectName !== "string" ||
     session.subjectName.trim() === "" ||
-    !Number.isFinite(session.startedAt) ||
-    !Number.isFinite(session.completedAt) ||
+    !isValidTimestamp(session.startedAt) ||
+    !isValidTimestamp(session.completedAt) ||
     session.completedAt < session.startedAt ||
     !Number.isFinite(session.durationMs) ||
     session.durationMs < 0 ||
@@ -116,8 +127,8 @@ function isValidCurrentSession(session) {
     session.subjectId > 0 &&
     typeof session.subjectName === "string" &&
     session.subjectName.trim() !== "" &&
-    Number.isFinite(session.startedAt) &&
-    (session.currentRunStartedAt === null || Number.isFinite(session.currentRunStartedAt)) &&
+    isValidTimestamp(session.startedAt) &&
+    (session.currentRunStartedAt === null || isValidTimestamp(session.currentRunStartedAt)) &&
     hasValidSegments(session.segments)
   );
 }
@@ -349,6 +360,7 @@ function handleSubjectSubmit(event) {
   resetSubjectForm();
   renderSubjects();
   showFormMessage(message);
+  renderDashboardStatistics();
   saveAppData();
 }
 
@@ -390,6 +402,7 @@ function deleteSubject(subjectId) {
 
   renderSubjects();
   showFormMessage("Deleted " + subject.name + ".");
+  renderDashboardStatistics();
   saveAppData();
 }
 
@@ -608,7 +621,221 @@ function completeStudySession() {
   showTimerMessage(
     "Completed " + formatElapsedTime(elapsedMs) + " of " + completedSubjectName + "."
   );
+  renderHistory();
+  renderDashboardStatistics();
   saveAppData();
+}
+
+// History and statistics functions
+function formatStudyDuration(durationMs) {
+  const totalMinutes = Math.floor(Math.max(0, durationMs) / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  return hours + "h " + String(minutes).padStart(2, "0") + "m";
+}
+
+function formatSessionDate(timestamp) {
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(new Date(timestamp));
+}
+
+function formatSessionStartTime(timestamp) {
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(timestamp));
+}
+
+function getTodayPeriod() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  return {
+    startMs: start.getTime(),
+    endMs: end.getTime()
+  };
+}
+
+function getCurrentWeekPeriod() {
+  const now = new Date();
+  const daysSinceMonday = (now.getDay() + 6) % 7;
+  const start = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysSinceMonday
+  );
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+
+  return {
+    startMs: start.getTime(),
+    endMs: end.getTime()
+  };
+}
+
+function addSubjectStudyTime(subjectTotals, session, durationMs) {
+  let subjectTotal = subjectTotals.find((item) => item.subjectId === session.subjectId);
+
+  if (!subjectTotal) {
+    const currentSubject = subjects.find((subject) => subject.id === session.subjectId);
+    const subjectName = currentSubject ? currentSubject.name : session.subjectName;
+
+    subjectTotal = {
+      subjectId: session.subjectId,
+      subjectName: subjectName,
+      durationMs: 0
+    };
+    subjectTotals.push(subjectTotal);
+  }
+
+  subjectTotal.durationMs += durationMs;
+}
+
+function calculateStudyStatistics(periodStartMs = null, periodEndMs = null) {
+  const statistics = {
+    totalMs: 0,
+    subjectTotals: []
+  };
+
+  for (const session of completedSessions) {
+    for (const segment of session.segments) {
+      let studiedMs = segment.endMs - segment.startMs;
+
+      if (periodStartMs !== null && periodEndMs !== null) {
+        const overlapStart = Math.max(segment.startMs, periodStartMs);
+        const overlapEnd = Math.min(segment.endMs, periodEndMs);
+        studiedMs = Math.max(0, overlapEnd - overlapStart);
+      }
+
+      if (studiedMs === 0) {
+        continue;
+      }
+
+      statistics.totalMs += studiedMs;
+      addSubjectStudyTime(statistics.subjectTotals, session, studiedMs);
+    }
+  }
+
+  return statistics;
+}
+
+function renderHistory() {
+  historyList.replaceChildren();
+
+  if (completedSessions.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    const emptyState = document.createElement("div");
+    const title = document.createElement("strong");
+    const message = document.createElement("p");
+
+    cell.colSpan = 4;
+    emptyState.className = "empty-state";
+    title.textContent = "No completed sessions yet";
+    message.textContent = "Completed sessions will appear here.";
+    emptyState.append(title, message);
+    cell.append(emptyState);
+    row.append(cell);
+    historyList.append(row);
+    return;
+  }
+
+  const newestFirst = completedSessions.slice().sort((first, second) =>
+    second.completedAt - first.completedAt
+  );
+
+  for (const session of newestFirst) {
+    const row = document.createElement("tr");
+    const details = [
+      session.subjectName,
+      formatSessionDate(session.startedAt),
+      formatSessionStartTime(session.startedAt),
+      formatElapsedTime(session.durationMs)
+    ];
+
+    for (const detail of details) {
+      const cell = document.createElement("td");
+      cell.textContent = detail;
+      row.append(cell);
+    }
+
+    historyList.append(row);
+  }
+}
+
+function renderSubjectStatistics(subjectTotals) {
+  subjectStatisticsList.replaceChildren();
+  subjectStatisticsEmpty.hidden = subjectTotals.length > 0;
+
+  if (subjectTotals.length === 0) {
+    return;
+  }
+
+  let largestSubjectTotal = 0;
+
+  for (const subjectTotal of subjectTotals) {
+    largestSubjectTotal = Math.max(largestSubjectTotal, subjectTotal.durationMs);
+  }
+  const longestFirst = subjectTotals.slice().sort((first, second) =>
+    second.durationMs - first.durationMs
+  );
+
+  for (const subjectTotal of longestFirst) {
+    const item = document.createElement("li");
+    const heading = document.createElement("div");
+    const name = document.createElement("span");
+    const duration = document.createElement("span");
+    const track = document.createElement("div");
+    const fill = document.createElement("div");
+
+    item.className = "subject-statistics-item";
+    heading.className = "subject-statistics-heading";
+    name.className = "subject-statistics-name";
+    duration.className = "subject-statistics-time";
+    track.className = "subject-statistics-track";
+    track.setAttribute("aria-hidden", "true");
+    fill.className = "subject-statistics-fill";
+
+    name.textContent = subjectTotal.subjectName;
+    duration.textContent = formatStudyDuration(subjectTotal.durationMs);
+    fill.style.width = String((subjectTotal.durationMs / largestSubjectTotal) * 100) + "%";
+
+    track.append(fill);
+    heading.append(name, duration);
+    item.append(heading, track);
+    subjectStatisticsList.append(item);
+  }
+}
+
+function renderDashboardStatistics() {
+  const today = getTodayPeriod();
+  const week = getCurrentWeekPeriod();
+  const todayStatistics = calculateStudyStatistics(today.startMs, today.endMs);
+  const weekStatistics = calculateStudyStatistics(week.startMs, week.endMs);
+  const sessionsCompletedToday = completedSessions.filter((session) =>
+    session.completedAt >= today.startMs && session.completedAt < today.endMs
+  );
+  const allTimeStatistics = calculateStudyStatistics();
+
+  studyTimeTodayText.textContent = formatStudyDuration(todayStatistics.totalMs);
+  sessionsTodayText.textContent = String(sessionsCompletedToday.length);
+  studyTimeWeekText.textContent = formatStudyDuration(weekStatistics.totalMs);
+  renderSubjectStatistics(todayStatistics.subjectTotals);
+
+  let mostStudiedSubject = null;
+
+  for (const subjectTotal of allTimeStatistics.subjectTotals) {
+    if (mostStudiedSubject === null || subjectTotal.durationMs > mostStudiedSubject.durationMs) {
+      mostStudiedSubject = subjectTotal;
+    }
+  }
+
+  mostStudiedSubjectText.textContent =
+    mostStudiedSubject === null ? "—" : mostStudiedSubject.subjectName;
 }
 
 subjectForm.addEventListener("submit", handleSubjectSubmit);
@@ -627,6 +854,8 @@ if (currentSession !== null) {
   subjectSelect.value = String(currentSession.subjectId);
 }
 
+renderHistory();
+renderDashboardStatistics();
 renderTimerControls();
 updateTimerDisplay();
 

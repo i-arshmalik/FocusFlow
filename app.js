@@ -21,7 +21,6 @@ const subjectMessage = document.getElementById("subject-message");
 const subjectList = document.getElementById("subject-list");
 const subjectEmpty = document.getElementById("subject-empty");
 const subjectSelect = document.getElementById("subject-select");
-const subjectCount = document.getElementById("subject-count");
 const historyList = document.getElementById("history-list");
 const subjectStatisticsList = document.getElementById("subject-statistics-list");
 const subjectStatisticsEmpty = document.getElementById("subject-statistics-empty");
@@ -299,7 +298,6 @@ function renderSubjects() {
   const selectionExists = subjects.some((subject) => String(subject.id) === selectedId);
   subjectSelect.value = selectionExists ? selectedId : "";
   subjectEmpty.hidden = subjects.length > 0;
-  subjectCount.textContent = String(subjects.length);
 }
 
 function resetSubjectForm() {
@@ -318,6 +316,7 @@ function handleSubjectInput() {
 
 function handleSubjectSubmit(event) {
   event.preventDefault();
+  const wasEditingSubject = editingSubjectId !== null;
 
   // Remove extra spaces so names such as "Data  Structures" match "Data Structures".
   const name = subjectNameInput.value.trim().replace(/\s+/g, " ");
@@ -362,6 +361,10 @@ function handleSubjectSubmit(event) {
   showFormMessage(message);
   renderDashboardStatistics();
   saveAppData();
+
+  if (wasEditingSubject) {
+    renderHistory();
+  }
 }
 
 function startEditingSubject(subjectId) {
@@ -404,6 +407,7 @@ function deleteSubject(subjectId) {
   showFormMessage("Deleted " + subject.name + ".");
   renderDashboardStatistics();
   saveAppData();
+  renderHistory();
 }
 
 function handleSubjectAction(event) {
@@ -750,8 +754,10 @@ function renderHistory() {
 
   for (const session of newestFirst) {
     const row = document.createElement("tr");
+    const currentSubject = subjects.find((subject) => subject.id === session.subjectId);
+    const subjectName = currentSubject ? currentSubject.name : session.subjectName;
     const details = [
-      session.subjectName,
+      subjectName,
       formatSessionDate(session.startedAt),
       formatSessionStartTime(session.startedAt),
       formatElapsedTime(session.durationMs)

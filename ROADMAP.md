@@ -2,8 +2,8 @@
 
 ## Progress
 
-- [x] Milestones 1–5 are complete.
-- [ ] Milestone 6 functional checks and source review are complete; desktop, tablet, and mobile viewport inspection remains for manual verification.
+- [x] Milestones 1–6 are complete. The project owner manually checked desktop and mobile layouts.
+- [x] Milestone 7 final project preparation and documentation are complete.
 
 ## Requirements
 
@@ -78,6 +78,14 @@ Modify `styles.css` and, where needed, `index.html` and `app.js`. Adjust the lay
 **Learn** Flexbox or Grid, media queries, responsive sizing, and basic accessibility checks.
 
 **Test** Try narrow and wide browser widths, navigate with the keyboard, and complete the full add-subject → study → refresh → review-history flow. Check that text and controls remain visible and that totals still match.
+
+## Milestone 7 – Final project preparation and documentation
+
+Review the completed application, run the JavaScript syntax and Git whitespace checks, and document setup, features, LocalStorage behavior, and development history in `README.md` and `DEVELOPMENT_LOG.md`.
+
+**Learn** How to explain a small web project, record implementation decisions, and distinguish manual checks from automated checks.
+
+**Test** Run `node --check app.js` and `git diff --check`. Review the README setup steps and the development log against the actual project history.
 
 ## Working rhythm
 

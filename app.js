@@ -1,4 +1,4 @@
-// Subject data lives in memory and resets when the page is refreshed.
+// Application data is restored from LocalStorage when the page starts.
 let subjects = [];
 let nextSubjectId = 1;
 let editingSubjectId = null;

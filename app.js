@@ -2,6 +2,8 @@
 let subjects = [];
 let nextSubjectId = 1;
 let editingSubjectId = null;
+const STORAGE_KEY = "focusFlowData";
+let storageWarningMessage = "";
 
 // A session can only be idle, running, or paused.
 let timerState = "idle";
@@ -60,6 +62,194 @@ function createActionButton(action, subject) {
   }
 
   return button;
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasValidSegments(segments) {
+  if (!Array.isArray(segments)) {
+    return false;
+  }
+
+  return segments.every((segment) =>
+    isPlainObject(segment) &&
+    Number.isFinite(segment.startMs) &&
+    Number.isFinite(segment.endMs) &&
+    segment.endMs >= segment.startMs
+  );
+}
+
+function isValidCompletedSession(session) {
+  if (
+    !isPlainObject(session) ||
+    !Number.isSafeInteger(session.id) ||
+    session.id < 1 ||
+    !Number.isSafeInteger(session.subjectId) ||
+    session.subjectId < 1 ||
+    typeof session.subjectName !== "string" ||
+    session.subjectName.trim() === "" ||
+    !Number.isFinite(session.startedAt) ||
+    !Number.isFinite(session.completedAt) ||
+    session.completedAt < session.startedAt ||
+    !Number.isFinite(session.durationMs) ||
+    session.durationMs < 0 ||
+    !hasValidSegments(session.segments)
+  ) {
+    return false;
+  }
+
+  let segmentDurationMs = 0;
+
+  for (const segment of session.segments) {
+    segmentDurationMs += segment.endMs - segment.startMs;
+  }
+
+  return segmentDurationMs === session.durationMs;
+}
+
+function isValidCurrentSession(session) {
+  return (
+    isPlainObject(session) &&
+    Number.isSafeInteger(session.subjectId) &&
+    session.subjectId > 0 &&
+    typeof session.subjectName === "string" &&
+    session.subjectName.trim() !== "" &&
+    Number.isFinite(session.startedAt) &&
+    (session.currentRunStartedAt === null || Number.isFinite(session.currentRunStartedAt)) &&
+    hasValidSegments(session.segments)
+  );
+}
+
+function isValidAppData(data) {
+  if (
+    !isPlainObject(data) ||
+    !Array.isArray(data.subjects) ||
+    !Array.isArray(data.completedSessions) ||
+    !Number.isSafeInteger(data.nextSubjectId) ||
+    !Number.isSafeInteger(data.nextCompletedSessionId) ||
+    !["idle", "running", "paused"].includes(data.timerState)
+  ) {
+    return false;
+  }
+
+  const subjectIds = new Set();
+  const subjectNames = new Set();
+  let largestSubjectId = 0;
+
+  for (const subject of data.subjects) {
+    if (
+      !isPlainObject(subject) ||
+      !Number.isSafeInteger(subject.id) ||
+      subject.id < 1 ||
+      typeof subject.name !== "string" ||
+      subject.name.trim() === ""
+    ) {
+      return false;
+    }
+
+    const normalizedName = subject.name.trim().replace(/\s+/g, " ").toLowerCase();
+
+    if (subjectIds.has(subject.id) || subjectNames.has(normalizedName)) {
+      return false;
+    }
+
+    subjectIds.add(subject.id);
+    subjectNames.add(normalizedName);
+    largestSubjectId = Math.max(largestSubjectId, subject.id);
+  }
+
+  if (data.nextSubjectId <= largestSubjectId) {
+    return false;
+  }
+
+  const completedSessionIds = new Set();
+  let largestCompletedSessionId = 0;
+
+  for (const session of data.completedSessions) {
+    if (!isValidCompletedSession(session) || completedSessionIds.has(session.id)) {
+      return false;
+    }
+
+    completedSessionIds.add(session.id);
+    largestCompletedSessionId = Math.max(largestCompletedSessionId, session.id);
+  }
+
+  if (data.nextCompletedSessionId <= largestCompletedSessionId) {
+    return false;
+  }
+
+  if (data.timerState === "idle") {
+    return data.currentSession === null;
+  }
+
+  if (
+    !isValidCurrentSession(data.currentSession) ||
+    !subjectIds.has(data.currentSession.subjectId)
+  ) {
+    return false;
+  }
+
+  if (data.timerState === "running") {
+    return data.currentSession.currentRunStartedAt !== null;
+  }
+
+  return data.currentSession.currentRunStartedAt === null;
+}
+
+function resetAppData() {
+  subjects = [];
+  nextSubjectId = 1;
+  completedSessions = [];
+  nextCompletedSessionId = 1;
+  timerState = "idle";
+  currentSession = null;
+}
+
+function loadAppData() {
+  try {
+    const storedValue = localStorage.getItem(STORAGE_KEY);
+
+    if (storedValue === null || storedValue.trim() === "") {
+      return;
+    }
+
+    const savedData = JSON.parse(storedValue);
+
+    if (!isValidAppData(savedData)) {
+      resetAppData();
+      storageWarningMessage = "Saved data was incomplete or damaged. The tracker started fresh.";
+      return;
+    }
+
+    subjects = savedData.subjects;
+    nextSubjectId = savedData.nextSubjectId;
+    completedSessions = savedData.completedSessions;
+    nextCompletedSessionId = savedData.nextCompletedSessionId;
+    timerState = savedData.timerState;
+    currentSession = savedData.currentSession;
+  } catch {
+    resetAppData();
+    storageWarningMessage = "Saved data could not be read. The tracker started fresh.";
+  }
+}
+
+function saveAppData() {
+  const appData = {
+    subjects: subjects,
+    nextSubjectId: nextSubjectId,
+    completedSessions: completedSessions,
+    nextCompletedSessionId: nextCompletedSessionId,
+    timerState: timerState,
+    currentSession: currentSession
+  };
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch {
+    showTimerMessage("This browser could not save your changes.", true);
+  }
 }
 
 function renderSubjects() {
@@ -159,6 +349,7 @@ function handleSubjectSubmit(event) {
   resetSubjectForm();
   renderSubjects();
   showFormMessage(message);
+  saveAppData();
 }
 
 function startEditingSubject(subjectId) {
@@ -184,6 +375,11 @@ function deleteSubject(subjectId) {
     return;
   }
 
+  if (currentSession !== null && currentSession.subjectId === subjectId) {
+    showTimerMessage("Complete the session before deleting its subject.", true);
+    return;
+  }
+
   subjects = subjects.filter((item) => item.id !== subjectId);
 
   if (editingSubjectId === subjectId) {
@@ -194,6 +390,7 @@ function deleteSubject(subjectId) {
 
   renderSubjects();
   showFormMessage("Deleted " + subject.name + ".");
+  saveAppData();
 }
 
 function handleSubjectAction(event) {
@@ -335,6 +532,7 @@ function startStudySession() {
   renderSubjects();
   renderTimerControls();
   showTimerMessage("Study session started.");
+  saveAppData();
   startTimerDisplayInterval();
 }
 
@@ -349,6 +547,7 @@ function pauseStudySession() {
   updateTimerDisplay();
   renderTimerControls();
   showTimerMessage("Session paused.");
+  saveAppData();
 }
 
 function resumeStudySession() {
@@ -361,6 +560,7 @@ function resumeStudySession() {
 
   renderTimerControls();
   showTimerMessage("Session resumed.");
+  saveAppData();
   startTimerDisplayInterval();
 }
 
@@ -408,6 +608,7 @@ function completeStudySession() {
   showTimerMessage(
     "Completed " + formatElapsedTime(elapsedMs) + " of " + completedSubjectName + "."
   );
+  saveAppData();
 }
 
 subjectForm.addEventListener("submit", handleSubjectSubmit);
@@ -419,6 +620,20 @@ timerPauseButton.addEventListener("click", pauseStudySession);
 timerResumeButton.addEventListener("click", resumeStudySession);
 timerCompleteButton.addEventListener("click", completeStudySession);
 
+loadAppData();
 renderSubjects();
+
+if (currentSession !== null) {
+  subjectSelect.value = String(currentSession.subjectId);
+}
+
 renderTimerControls();
 updateTimerDisplay();
+
+if (timerState === "running") {
+  startTimerDisplayInterval();
+}
+
+if (storageWarningMessage !== "") {
+  showTimerMessage(storageWarningMessage, true);
+}
